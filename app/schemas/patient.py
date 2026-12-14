@@ -20,3 +20,10 @@ class PatientRead(PatientBase):
 
     id: uuid.UUID
     created_at: datetime
+
+
+class PatientUpdate(BaseModel):
+    given_name: str | None = Field(default=None, min_length=1, max_length=100)
+    family_name: str | None = Field(default=None, min_length=1, max_length=100)
+    birth_date: date | None = None
+    gender: str | None = Field(default=None, max_length=20)
