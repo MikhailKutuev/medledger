@@ -5,9 +5,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.common import check_encounter_belongs_to_patient
 from app.api.patients import get_patient_or_404
 from app.db import get_db
-from app.models import Condition, Encounter
+from app.models import Condition
 from app.schemas.condition import (
     ConditionCreate,
     ConditionRead,
@@ -25,16 +26,6 @@ def get_condition_or_404(db: Session, condition_id: uuid.UUID) -> Condition:
     if condition is None:
         raise HTTPException(status_code=404, detail="Condition not found")
     return condition
-
-
-def check_encounter_belongs_to_patient(
-    db: Session, encounter_id: uuid.UUID, patient_id: uuid.UUID
-) -> None:
-    encounter = db.get(Encounter, encounter_id)
-    if encounter is None or encounter.patient_id != patient_id:
-        raise HTTPException(
-            status_code=422, detail="Encounter not found for this patient"
-        )
 
 
 def check_date_range(condition: Condition) -> None:

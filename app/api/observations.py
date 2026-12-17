@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.conditions import check_encounter_belongs_to_patient
+from app.api.common import check_encounter_belongs_to_patient
 from app.api.patients import get_patient_or_404
 from app.db import get_db
 from app.models import Observation
