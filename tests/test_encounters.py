@@ -101,3 +101,21 @@ def test_deleting_patient_deletes_their_encounters(client):
     created = create_encounter(client, patient_id)
     assert client.delete(f"/patients/{patient_id}").status_code == 204
     assert client.get(f"/encounters/{created['id']}").status_code == 404
+
+
+def test_update_encounter_rejects_end_before_start(client):
+    created = create_encounter(client, create_patient(client))
+    response = client.patch(
+        f"/encounters/{created['id']}", json={"ended_at": "2026-11-30T09:00:00Z"}
+    )
+    assert response.status_code == 422
+    unchanged = client.get(f"/encounters/{created['id']}").json()
+    assert unchanged["ended_at"] is None
+
+
+def test_update_encounter_accepts_valid_end(client):
+    created = create_encounter(client, create_patient(client))
+    response = client.patch(
+        f"/encounters/{created['id']}", json={"ended_at": "2026-12-01T10:00:00Z"}
+    )
+    assert response.status_code == 200

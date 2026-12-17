@@ -1,4 +1,5 @@
 import uuid
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -20,6 +21,20 @@ def get_encounter_or_404(db: Session, encounter_id: uuid.UUID) -> Encounter:
     if encounter is None:
         raise HTTPException(status_code=404, detail="Encounter not found")
     return encounter
+
+
+def as_utc(value: datetime) -> datetime:
+    return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
+
+
+def check_time_range(encounter: Encounter) -> None:
+    if encounter.ended_at is not None and as_utc(encounter.ended_at) < as_utc(
+        encounter.started_at
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="ended_at must not be earlier than started_at",
+        )
 
 
 @router.post(
@@ -70,6 +85,7 @@ def update_encounter(
     encounter = get_encounter_or_404(db, encounter_id)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(encounter, field, value)
+    check_time_range(encounter)
     db.commit()
     db.refresh(encounter)
     return encounter
