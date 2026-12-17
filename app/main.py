@@ -1,12 +1,19 @@
 from fastapi import FastAPI
 
-from app.api import conditions, encounters, observations, patients
+from app.api import (
+    conditions,
+    diagnostic_reports,
+    encounters,
+    observations,
+    patients,
+)
 
 app = FastAPI(title="MedLedger")
 app.include_router(patients.router)
 app.include_router(encounters.router)
 app.include_router(conditions.router)
 app.include_router(observations.router)
+app.include_router(diagnostic_reports.router)
 
 
 @app.get("/health")
