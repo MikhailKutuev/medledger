@@ -1,8 +1,10 @@
 import uuid
 from datetime import datetime
-from typing import Literal, Self
+from typing import ClassVar, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.schemas.base import PatchModel
 
 ObservationStatus = Literal["registered", "preliminary", "final", "amended", "cancelled"]
 
@@ -25,7 +27,11 @@ class ObservationCreate(BaseModel):
         return self
 
 
-class ObservationUpdate(BaseModel):
+class ObservationUpdate(PatchModel):
+    non_nullable: ClassVar[frozenset[str]] = frozenset(
+        {"name", "status", "observed_at"}
+    )
+
     encounter_id: uuid.UUID | None = None
     name: str | None = Field(default=None, min_length=1, max_length=200)
     code: str | None = Field(default=None, max_length=30)

@@ -1,7 +1,10 @@
 import uuid
 from datetime import date, datetime
+from typing import ClassVar
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.base import PatchModel
 
 
 class PatientBase(BaseModel):
@@ -22,7 +25,11 @@ class PatientRead(PatientBase):
     created_at: datetime
 
 
-class PatientUpdate(BaseModel):
+class PatientUpdate(PatchModel):
+    non_nullable: ClassVar[frozenset[str]] = frozenset(
+        {"given_name", "family_name", "birth_date"}
+    )
+
     given_name: str | None = Field(default=None, min_length=1, max_length=100)
     family_name: str | None = Field(default=None, min_length=1, max_length=100)
     birth_date: date | None = None

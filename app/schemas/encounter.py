@@ -1,8 +1,10 @@
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import ClassVar, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.schemas.base import PatchModel
 
 EncounterStatus = Literal["planned", "in-progress", "finished", "cancelled"]
 
@@ -15,13 +17,17 @@ class EncounterCreate(BaseModel):
     ended_at: datetime | None = None
 
     @model_validator(mode="after")
-    def check_time_range(self) -> EncounterCreate:
+    def check_time_range(self) -> Self:
         if self.ended_at is not None and self.ended_at < self.started_at:
             raise ValueError("ended_at must not be earlier than started_at")
         return self
 
 
-class EncounterUpdate(BaseModel):
+class EncounterUpdate(PatchModel):
+    non_nullable: ClassVar[frozenset[str]] = frozenset(
+        {"status", "reason", "started_at"}
+    )
+
     status: EncounterStatus | None = None
     reason: str | None = Field(default=None, min_length=1, max_length=500)
     notes: str | None = None

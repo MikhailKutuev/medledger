@@ -1,8 +1,10 @@
 import uuid
 from datetime import datetime
-from typing import Literal, Self
+from typing import ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.base import PatchModel
 
 ReportStatus = Literal[
     "registered", "partial", "preliminary", "final", "amended", "cancelled"
@@ -18,20 +20,17 @@ class DiagnosticReportCreate(BaseModel):
     issued_at: datetime
 
 
-class DiagnosticReportUpdate(BaseModel):
+class DiagnosticReportUpdate(PatchModel):
+    non_nullable: ClassVar[frozenset[str]] = frozenset(
+        {"title", "status", "conclusion", "issued_at"}
+    )
+
     encounter_id: uuid.UUID | None = None
     title: str | None = Field(default=None, min_length=1, max_length=200)
     status: ReportStatus | None = None
     conclusion: str | None = Field(default=None, min_length=1)
     performer: str | None = Field(default=None, max_length=200)
     issued_at: datetime | None = None
-
-    @model_validator(mode="after")
-    def reject_null_for_required_fields(self) -> Self:
-        for field in ("title", "status", "conclusion", "issued_at"):
-            if field in self.model_fields_set and getattr(self, field) is None:
-                raise ValueError(f"{field} cannot be null")
-        return self
 
 
 class DiagnosticReportRead(BaseModel):

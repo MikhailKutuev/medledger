@@ -1,8 +1,10 @@
 import uuid
 from datetime import date, datetime
-from typing import Literal, Self
+from typing import ClassVar, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.schemas.base import PatchModel
 
 ConditionStatus = Literal[
     "active", "recurrence", "relapse", "inactive", "remission", "resolved"
@@ -29,7 +31,11 @@ class ConditionCreate(BaseModel):
         return self
 
 
-class ConditionUpdate(BaseModel):
+class ConditionUpdate(PatchModel):
+    non_nullable: ClassVar[frozenset[str]] = frozenset(
+        {"description", "clinical_status"}
+    )
+
     encounter_id: uuid.UUID | None = None
     description: str | None = Field(default=None, min_length=1, max_length=500)
     code: str | None = Field(default=None, max_length=20)
