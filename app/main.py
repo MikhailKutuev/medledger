@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api import (
+    admin,
     auth,
     conditions,
     diagnostic_reports,
@@ -11,6 +12,7 @@ from app.api import (
 
 app = FastAPI(title="MedLedger")
 app.include_router(auth.router)
+app.include_router(admin.router)
 app.include_router(patients.router)
 app.include_router(encounters.router)
 app.include_router(conditions.router)

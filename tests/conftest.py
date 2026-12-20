@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,10 +9,14 @@ from sqlalchemy.pool import StaticPool
 from app import models  # noqa: F401
 from app.db import Base, get_db
 from app.main import app
+from app.models import User
+from app.security import hash_password
+
+DEFAULT_PASSWORD = "correct horse battery"
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
+def session_factory() -> Iterator[sessionmaker]:
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -24,10 +28,14 @@ def client() -> Iterator[TestClient]:
         dbapi_connection.execute("PRAGMA foreign_keys=ON")
 
     Base.metadata.create_all(engine)
-    testing_session = sessionmaker(bind=engine, autoflush=False)
+    yield sessionmaker(bind=engine, autoflush=False)
+    engine.dispose()
 
+
+@pytest.fixture
+def client(session_factory) -> Iterator[TestClient]:
     def override_get_db():
-        db = testing_session()
+        db = session_factory()
         try:
             yield db
         finally:
@@ -37,4 +45,29 @@ def client() -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
-    engine.dispose()
+
+
+@pytest.fixture
+def create_user(session_factory) -> Callable[..., str]:
+    def _create(
+        email: str, role: str = "admin", password: str = DEFAULT_PASSWORD
+    ) -> str:
+        with session_factory() as db:
+            user = User(email=email, password_hash=hash_password(password), role=role)
+            db.add(user)
+            db.commit()
+            return str(user.id)
+
+    return _create
+
+
+@pytest.fixture
+def auth_headers(client) -> Callable[..., dict[str, str]]:
+    def _headers(email: str, password: str = DEFAULT_PASSWORD) -> dict[str, str]:
+        response = client.post(
+            "/auth/token", data={"username": email, "password": password}
+        )
+        assert response.status_code == 200, response.text
+        return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    return _headers

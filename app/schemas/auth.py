@@ -35,3 +35,18 @@ class UserRead(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class AdminCreateUser(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=12, max_length=128)
+    role: Literal["clinician", "admin"]
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return value.strip().lower()
+
+
+class AdminUpdateUser(BaseModel):
+    is_active: bool
