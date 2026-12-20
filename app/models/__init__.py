@@ -3,5 +3,13 @@ from app.models.diagnostic_report import DiagnosticReport
 from app.models.encounter import Encounter
 from app.models.observation import Observation
 from app.models.patient import Patient
+from app.models.user import User
 
-__all__ = ["Condition", "DiagnosticReport", "Encounter", "Observation", "Patient"]
+__all__ = [
+    "Condition",
+    "DiagnosticReport",
+    "Encounter",
+    "Observation",
+    "Patient",
+    "User",
+]
