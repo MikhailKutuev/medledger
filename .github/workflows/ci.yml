@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql+psycopg://medledger:medledger@localhost:5432/medledger
+      SECRET_KEY: ci-only-secret-key-with-enough-length-for-hs256
     steps:
       - uses: actions/checkout@v4
 
